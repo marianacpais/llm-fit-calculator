@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will it fit? · LLM inference calculator</title>
+<meta name="description" content="Estimate whether an LLM fits in memory and how fast it runs on a DGX Spark or Mac Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div>
+      <div class="tag" id="tagline">Inferência local de LLMs</div>
+      <h1 id="title">Cabe na minha <em>máquina</em>?</h1>
+    </div>
+    <div class="lang" id="lang">
+      <button data-lang="pt">PT</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </div>
+  <p class="sub" id="subtitle"></p>
+
+  <!-- MACHINE -->
+  <div class="card">
+    <div class="card-h"><span class="n">01</span><h2 id="machineH">A máquina</h2>
+      <span class="info" data-tip="tipMachine" tabindex="0">i<span class="tip"></span></span></div>
+
+    <div class="machines" id="machines">
+      <button class="machine on" data-id="spark">
+        <div class="mname"></div><div class="mdesc"></div>
+      </button>
+      <button class="machine" data-id="mac">
+        <div class="mname"></div><div class="mdesc"></div>
+      </button>
+    </div>
+
+    <div id="macConfig" style="display:none">
+      <div class="field" style="margin-bottom:14px">
+        <label><span class="lwrap"><span class="name" id="chipLabel">Chip</span>
+          <span class="info" data-tip="tipChip" tabindex="0">i<span class="tip"></span></span></span></label>
+        <div class="seg" id="chip"></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label><span class="lwrap"><span class="name" id="memLabel">Memória unificada</span></span></label>
+        <div class="chips" id="macMem"></div>
+      </div>
+    </div>
+
+    <div class="specline">
+      <span><span id="specMemLabel">Memória: </span><b id="specMemVal">128 GB</b>
+        <span class="info" data-tip="tipMem" tabindex="0">i<span class="tip"></span></span></span>
+      <span><span id="specBwLabel">Largura de banda: </span><b id="specBwVal">273 GB/s</b>
+        <span class="info" data-tip="tipBw" tabindex="0">i<span class="tip"></span></span></span>
+    </div>
+  </div>
+
+  <!-- MODEL -->
+  <div class="card">
+    <div class="card-h"><span class="n">02</span><h2 id="modelH">O modelo</h2></div>
+
+    <div class="presets" id="presets"></div>
+
+    <div style="height:20px"></div>
+
+    <div class="field">
+      <label><span class="lwrap"><span class="name" id="totLabel">Parâmetros totais</span>
+        <span class="info" data-tip="tipTot" tabindex="0">i<span class="tip"></span></span></span>
+        <span class="val" id="totVal">70 B</span></label>
+      <input type="range" id="tot" min="1" max="700" step="1" value="70">
+    </div>
+
+    <div class="field">
+      <label><span class="lwrap"><span class="name" id="actLabel">Parâmetros ativos</span>
+        <span class="info" data-tip="tipAct" tabindex="0">i<span class="tip"></span></span></span>
+        <span class="val" id="actVal">70 B</span></label>
+      <input type="range" id="act" min="1" max="700" step="0.1" value="70">
+    </div>
+
+    <div class="toggle-row">
+      <label class="toggle on" id="denseToggle">
+        <span class="box"></span>
+        <span id="denseToggleText"></span>
+      </label>
+      <span class="info" data-tip="tipDense" tabindex="0">i<span class="tip"></span></span>
+    </div>
+
+    <div style="height:20px"></div>
+
+    <div class="field" style="margin-bottom:0">
+      <label><span class="lwrap"><span class="name" id="quantLabel">Quantização</span>
+        <span class="info" data-tip="tipQuant" tabindex="0">i<span class="tip"></span></span></span>
+        <span class="val dim" id="quantVal">0.5 B/param</span></label>
+      <div class="seg" id="quant">
+        <button data-b="2">FP16<small>2 B/param</small></button>
+        <button data-b="1">FP8 / INT8<small>1 B/param</small></button>
+        <button class="on" data-b="0.5">INT4 / FP4<small>0.5 B/param</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADVANCED SETTINGS -->
+  <details class="card settings" id="settings">
+    <summary>
+      <span class="gear">⚙</span>
+      <span id="settingsH">Definições avançadas</span>
+      <span class="chevron">▸</span>
+    </summary>
+    <p class="settings-hint" id="settingsHint"></p>
+
+    <div class="field">
+      <label><span class="lwrap"><span class="name" id="ovLabel">Overhead de memória</span>
+        <span class="info" data-tip="tipOv" tabindex="0">i<span class="tip"></span></span></span>
+        <span class="val" id="ovVal">+15%</span></label>
+      <input type="range" id="ov" min="0" max="40" step="1" value="15">
+    </div>
+    <div class="field">
+      <label><span class="lwrap"><span class="name" id="usLabel">Memória utilizável</span>
+        <span class="info" data-tip="tipUs" tabindex="0">i<span class="tip"></span></span></span>
+        <span class="val" id="usVal">85%</span></label>
+      <input type="range" id="us" min="50" max="100" step="1" value="85">
+    </div>
+    <div class="field">
+      <label><span class="lwrap"><span class="name" id="reLabel">Fator de realismo</span>
+        <span class="info" data-tip="tipRe" tabindex="0">i<span class="tip"></span></span></span>
+        <span class="val" id="reVal">0.70×</span></label>
+      <input type="range" id="re" min="0.3" max="1" step="0.05" value="0.7">
+    </div>
+
+    <button class="reset" id="reset"></button>
+  </details>
+
+  <!-- RESULTS -->
+  <div class="results">
+    <div class="verdict fit" id="verdict">
+      <span class="icon" id="vIcon">✓</span>
+      <div class="txt"><div class="big" id="vBig"></div><div class="small" id="vSmall"></div></div>
+    </div>
+    <div class="metrics">
+      <div class="metric mem">
+        <div class="k"><span id="memMetric">Memória necessária</span>
+          <span class="info" data-tip="tipMemReq" tabindex="0">i<span class="tip"></span></span></div>
+        <div class="v" id="memV">35<small> GB</small></div>
+        <div class="bar"><i id="memBar" style="width:32%;background:var(--teal)"></i></div>
+        <div class="hint" id="memHint">total × bytes/param + overhead</div>
+      </div>
+      <div class="metric spd">
+        <div class="k"><span id="spdMetric">Velocidade estimada</span>
+          <span class="info" data-tip="tipSpd" tabindex="0">i<span class="tip"></span></span></div>
+        <div class="v" id="spdV">8<small> tok/s</small></div>
+        <div class="hint" id="spdHint"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span id="footer1"></span><br><span id="footer2"></span>
+  </footer>
+
+</div>
+
+<script src="./js/data.js"></script>
+<script src="./js/i18n.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
